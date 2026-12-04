@@ -1,0 +1,17 @@
+version = 1
+
+# JSON, lockfiles, and binary assets cannot carry SPDX comment headers.
+# This is a fallback: explicit file or third-party notices take precedence.
+# The setup script also creates adjacent .license files for these paths.
+[[annotations]]
+path = [
+    ".prettierrc",
+    "deno.lock",
+    "package.json",
+    "package-lock.json",
+    "public/favicon.ico",
+    "public/img/**",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Team Calculators contributors"
+SPDX-License-Identifier = "Unlicense"

@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 Team Calculators contributors
+#
+# SPDX-License-Identifier: Unlicense
+
+languages = ["javascript"]
+coverage = ["coverage/lcov.info"]
+threshold = 10.0
+fail-above = true
+min = 0.0
+exclude = ["main.js", "article.js", "share-url.js", "ghost-markers.js"]

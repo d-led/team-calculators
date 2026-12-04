@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Team Calculators contributors
+#
+# SPDX-License-Identifier: Unlicense
+
+node_modules/
+coverage/
+package*.json

@@ -1,0 +1,1218 @@
+<!--
+SPDX-FileCopyrightText: 2026 Team Calculators contributors
+
+SPDX-License-Identifier: Unlicense
+-->
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>Amdahl’s Law & Team Scalability Calculator</title>
+    <link rel="icon" href="./favicon.ico" />
+    <link rel="stylesheet" href="./styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/tippy.js@6.3.7/dist/tippy.css"
+      integrity="sha384-IBgYl+I5X6ZDZXI5zv1vsSE3VopDomz4BxSu/GlxaPHfFtcrJ3uj70z1w6srO9zU"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/temml@0.14.0/dist/Temml-Local.css"
+      integrity="sha384-wrAonPpTrJ/7uzMC8LnKSeFSXi7NiAzdpkDAI+GD2Y5mFH9JFCJdHlscsQRFVr7x"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <script
+      src="https://cdn.jsdelivr.net/npm/temml@0.14.0/dist/temml.min.js"
+      integrity="sha384-qJQ7P+DRhXNyeli+ZThz25Ds5LRfplio0XuymYx3/9Nbv/tDev8QyVPrCYQONe+r"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/iconify-icon@3.0.0/dist/iconify-icon.min.js"
+      integrity="sha384-Hj2pe/JEGitdWiVWNPuXWhAdYtdM+ZO+s0KuZHaAk1oAbeAtNas7R6hKlmbInTM4"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    ></script>
+  </head>
+  <body>
+    <div class="container" id="interactiveApp">
+      <header>
+        <div class="title-row">
+          <h1>Amdahl’s Law & Team Scalability Calculator</h1>
+          <div class="title-actions">
+            <a
+              id="articleLink"
+              class="article-link article-link--large"
+              href="?article=1"
+              target="_blank"
+              rel="noopener"
+              aria-label="Open worked-out calculations in a new window"
+              title="Open worked-out calculations in a new window"
+            >
+              <iconify-icon
+                icon="grommet-icons:article"
+                width="34"
+                height="34"
+                aria-hidden="true"
+              ></iconify-icon>
+            </a>
+            <button
+              id="copyLinkBtn"
+              class="article-link article-link--large"
+              type="button"
+              aria-label="Copy link to this calculator"
+              title="Copy link to this calculator"
+            >
+              <iconify-icon
+                icon="tabler:link-share"
+                width="34"
+                height="34"
+                aria-hidden="true"
+              ></iconify-icon>
+            </button>
+          </div>
+        </div>
+        <p>
+          Enter the time a single person would need to get the job done,
+          workload parallelizability, team size, individual productivity, and
+          meeting overhead to calculate real delivery duration
+          <a href="#formulas" class="formula-ref">*</a>
+          .
+        </p>
+      </header>
+
+      <div class="grid">
+        <!-- Controls -->
+        <div class="card">
+          <div class="control-group">
+            <div class="control-header">
+              <label for="soloTimeInput">
+                Time a single person would need to get the job done
+              </label>
+              <span class="control-value" id="soloTimeVal">1 week</span>
+            </div>
+            <div class="inline-inputs">
+              <input
+                type="number"
+                id="soloTimeInput"
+                min="0.5"
+                max="10000"
+                step="0.5"
+              />
+              <select id="unitSelect">
+                <option value="hours">Hours</option>
+                <option value="days">Days</option>
+                <option value="weeks">Weeks</option>
+              </select>
+              <input
+                type="range"
+                id="soloTimeSlider"
+                min="1"
+                max="100"
+                step="1"
+              />
+            </div>
+            <span class="control-desc">
+              Baseline solo time at 100% productivity with zero meetings.
+            </span>
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label for="parallelSlider">Parallelizable work (%)</label>
+              <span class="control-value" id="parallelVal">70%</span>
+            </div>
+            <input
+              type="range"
+              id="parallelSlider"
+              min="0"
+              max="100"
+              step="1"
+            />
+            <span class="control-desc">
+              How much work can be done in isolation — split across people at
+              once. The remaining
+              <strong id="seqVal">30%</strong>
+              must be done one step at a time (planning, reviews, merges) and
+              can’t be sped up by adding people — see
+              <a
+                href="https://www.melconway.com/research/committees.html"
+                target="_blank"
+                rel="noopener"
+              >
+                Conway’s Law
+              </a>
+              .
+            </span>
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label for="teamInput">Team size (people)</label>
+              <span class="control-value" id="teamVal">6</span>
+            </div>
+            <input
+              type="number"
+              id="teamInput"
+              min="1"
+              max="1000"
+              step="1"
+              inputmode="numeric"
+              aria-describedby="teamInputDesc"
+            />
+            <input
+              type="range"
+              id="teamSlider"
+              min="1"
+              max="30"
+              step="1"
+              aria-label="Team size slider, 1 to 30 people"
+            />
+            <span class="control-desc" id="teamInputDesc">
+              Total contributors assigned to the project. Enter up to 1,000; the
+              slider covers 1–30.
+            </span>
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label for="prodSlider">
+                Average productivity per person (%)
+              </label>
+              <span class="control-value" id="prodVal">90%</span>
+            </div>
+            <input type="range" id="prodSlider" min="10" max="150" step="5" />
+            <span class="control-desc">
+              How fast each person works on their own tasks, relative to a 100%
+              baseline (e.g., 70% during onboarding, 125% with great tooling).
+            </span>
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label for="syncSlider">Meeting / sync overhead (%)</label>
+              <span class="control-value" id="syncVal">25.0%</span>
+            </div>
+            <input type="range" id="syncSlider" min="0" max="95" step="0.5" />
+            <span class="control-desc">
+              How much time each extra teammate costs in meetings and
+              coordination. 25% means every added person adds 25% of the solo
+              time in sync overhead — on top of the non-parallelizable work
+              above, not instead of it.
+            </span>
+          </div>
+
+          <details class="lead-time-group" id="leadTimeDetails">
+            <summary>
+              Optional: measured lead times
+              <span class="control-value" id="leadTimeSummary">
+                Not measured
+              </span>
+            </summary>
+            <div class="lead-time-content">
+              <p class="control-desc" id="leadTimeHelp">
+                Use elapsed calendar time, including waiting. Both values use
+                the time unit selected above. Unknown leaves the modeled
+                estimate unchanged.
+              </p>
+
+              <div class="control-group">
+                <div class="control-header">
+                  <label for="pmLeadTimeInput">PM intake → deployment</label>
+                  <span class="control-value" id="pmLeadTimeVal">Unknown</span>
+                </div>
+                <div class="inline-inputs">
+                  <input
+                    type="number"
+                    id="pmLeadTimeInput"
+                    min="0.1"
+                    max="10000"
+                    step="0.1"
+                    aria-describedby="leadTimeHelp pmLeadTimeBenchmark"
+                    data-error="leadTimeError"
+                  />
+                  <span class="lead-time-unit" id="pmLeadTimeUnit">weeks</span>
+                  <input
+                    type="range"
+                    id="pmLeadTimeSlider"
+                    min="0.5"
+                    max="52"
+                    step="0.5"
+                    aria-label="PM intake to deployment lead time slider"
+                  />
+                </div>
+                <label class="unknown-option">
+                  <input type="checkbox" id="pmLeadTimeUnknown" checked />
+                  Unknown
+                </label>
+                <span class="control-desc" id="pmLeadTimeBenchmark">
+                  Starts at PM idea intake or backlog commitment. Preserved
+                  benchmark: 12 weeks (typically 1–5% flow efficiency at this
+                  boundary in large enterprises).
+                </span>
+              </div>
+
+              <div class="control-group">
+                <div class="control-header">
+                  <label for="teamLeadTimeInput">
+                    DORA: team start → deployment
+                  </label>
+                  <span class="control-value" id="teamLeadTimeVal">
+                    Unknown
+                  </span>
+                </div>
+                <div class="inline-inputs">
+                  <input
+                    type="number"
+                    id="teamLeadTimeInput"
+                    min="0.1"
+                    max="10000"
+                    step="0.1"
+                    aria-describedby="leadTimeHelp teamLeadTimeBenchmark"
+                    data-error="leadTimeError"
+                  />
+                  <span class="lead-time-unit" id="teamLeadTimeUnit">
+                    weeks
+                  </span>
+                  <input
+                    type="range"
+                    id="teamLeadTimeSlider"
+                    min="0.5"
+                    max="52"
+                    step="0.5"
+                    aria-label="DORA team start to deployment lead time slider"
+                  />
+                </div>
+                <label class="unknown-option">
+                  <input type="checkbox" id="teamLeadTimeUnknown" checked />
+                  Unknown
+                </label>
+                <span class="control-desc" id="teamLeadTimeBenchmark">
+                  Starts when the delivery team begins work, after PM intake.
+                  Preserved benchmark: 4 weeks (25% flow efficiency for the
+                  default solo effort). If this exceeds PM lead time, PM is
+                  automatically raised to match it.
+                </span>
+              </div>
+
+              <p
+                class="lead-time-warning"
+                id="leadTimeWarning"
+                role="status"
+                hidden
+              >
+                Warning: equal PM and DORA lead times leave no time for upstream
+                PM discovery, intake, or backlog waiting. Check this against the
+                calculated PM throughput in the Value Stream calculator below.
+              </p>
+              <button type="button" class="reset-btn" id="unknownLeadTimesBtn">
+                Mark both lead times unknown
+              </button>
+            </div>
+          </details>
+
+          <div class="dora-actions">
+            <span class="share-status" id="shareStatus" role="status"></span>
+          </div>
+
+          <div class="dora-actions">
+            <button type="button" class="reset-btn" id="resetBtn">
+              Reset to defaults
+            </button>
+            <button
+              type="button"
+              class="reset-btn"
+              id="revertBtn"
+              style="display: none"
+            >
+              Back to your inputs
+            </button>
+          </div>
+
+          <div class="dora-row">
+            <button
+              type="button"
+              class="optimize-btn"
+              id="optimizeBtn"
+              title="Optimize for DORA / DevEx"
+            >
+              <img
+                src="./img/accelerate-100.png"
+                alt="Optimize for DORA / DevEx"
+              />
+            </button>
+            <span class="dora-note">
+              Optimize for
+              <a
+                href="https://dora.dev/research/"
+                target="_blank"
+                rel="noopener"
+              >
+                DORA
+              </a>
+              and
+              <a
+                href="https://getdx.com/research/"
+                target="_blank"
+                rel="noopener"
+              >
+                DevEx
+              </a>
+              best practices.
+            </span>
+          </div>
+        </div>
+
+        <!-- Outputs -->
+        <div class="card">
+          <div class="metrics">
+            <div
+              class="metric-box"
+              title="Driven by: solo time, team size, parallelizable work %, meeting overhead, productivity. This is active team service time, not measured end-to-end lead time; the lead-time inputs calibrate flow efficiency below."
+            >
+              <div class="metric-label">Projected team time</div>
+              <div
+                class="metric-number"
+                id="teamTimeOut"
+                style="color: var(--accent)"
+              >
+                1.7 weeks
+              </div>
+              <div class="metric-sub" id="timeSavedOut">
+                Slower by 4.8 days (68.0%)
+              </div>
+            </div>
+
+            <div
+              class="metric-box"
+              title="Driven by: solo time, team size, parallelizable work %, meeting overhead, productivity. Compares active team service time with solo work; it intentionally excludes measured PM and team lead-time waiting."
+            >
+              <div class="metric-label">Effective speedup</div>
+              <div
+                class="metric-number"
+                id="speedupOut"
+                style="color: var(--bad)"
+              >
+                0.60x
+              </div>
+              <div class="metric-sub" id="idealCompare">
+                ideal theoretical speedup: 2.40x
+              </div>
+            </div>
+
+            <div
+              class="metric-box"
+              title="Driven by: meeting overhead, parallelizable work %, productivity. The team size that finishes fastest — more people help only until coordination drag takes over."
+            >
+              <div class="metric-label">Optimal team size</div>
+              <div class="metric-number" id="optTeamOut">2 people</div>
+              <div class="metric-sub" id="optSpeedupOut">
+                Fastest: 0.9 weeks (1.07x)
+              </div>
+            </div>
+
+            <div
+              class="metric-box"
+              title="Driven by: team size, solo time, projected team time. How much extra person-effort you spend for each calendar day saved."
+            >
+              <div class="metric-label">Extra Person-Days per Day Saved</div>
+              <div class="metric-number" id="wasteOut">—</div>
+              <div class="metric-sub">
+                labor cost of each calendar day saved
+              </div>
+            </div>
+
+            <div
+              class="metric-box"
+              id="flowEffMetric"
+              title="Driven by: solo effort and PM intake-to-deploy lead time when known. Otherwise, this is explicitly a team-only modeled estimate. Value-added solo effort divided by elapsed calendar time; measured lead time is not added again to the Amdahl service time."
+            >
+              <div class="metric-label" id="flowEffLabel">
+                Flow efficiency · team-only estimate
+              </div>
+              <div class="metric-number" id="flowEffOut">59.5%</div>
+              <div class="metric-sub" id="flowEffSub">
+                lead time unknown · active team time ÷ modeled elapsed time
+              </div>
+              <div class="metric-sub flow-eff-ideal" id="flowEffIdeal">
+                current team-only maximum: 59.5% · ideal Amdahl maximum: 100%
+              </div>
+              <div
+                class="metric-sub measurement-hint"
+                id="measurementHint"
+                hidden
+              >
+                Above 75% is likely overly optimistic without elapsed-time data.
+                <button
+                  type="button"
+                  class="measurement-link"
+                  id="openMeasurementsBtn"
+                >
+                  Enter measured lead times
+                </button>
+              </div>
+            </div>
+
+            <div
+              class="metric-box"
+              title="Driven by: speedup, team size. How much each person contributes — speedup divided by headcount."
+            >
+              <div class="metric-label">Resource efficiency</div>
+              <div class="metric-number" id="effOut">9.9%</div>
+              <div class="metric-sub">output per person</div>
+            </div>
+          </div>
+
+          <!-- Time Breakdown Bar -->
+          <div class="breakdown">
+            <div class="breakdown-title">
+              <span>Timeline Composition</span>
+              <span id="totalPctOut">168.0% of solo baseline</span>
+            </div>
+            <div class="bar-track">
+              <div
+                class="bar-seg"
+                id="segSeq"
+                style="background: var(--seq-color); width: 18%"
+              ></div>
+              <div
+                class="bar-seg"
+                id="segPar"
+                style="background: var(--par-color); width: 8%"
+              ></div>
+              <div
+                class="bar-seg"
+                id="segSync"
+                style="background: var(--sync-color); width: 74%"
+              ></div>
+            </div>
+            <div class="breakdown-labels">
+              <span>
+                <i class="dot" style="background: var(--seq-color)"></i>
+                Sequential:
+                <strong id="seqTimeOut">0.3 weeks</strong>
+              </span>
+              <span>
+                <i class="dot" style="background: var(--par-color)"></i>
+                Parallel:
+                <strong id="parTimeOut">0.1 weeks</strong>
+              </span>
+              <span>
+                <i class="dot" style="background: var(--sync-color)"></i>
+                Sync:
+                <strong id="syncTimeOut">1.3 weeks</strong>
+              </span>
+            </div>
+          </div>
+
+          <div class="chart-wrapper">
+            <canvas id="chart"></canvas>
+          </div>
+
+          <div class="legend">
+            <div class="legend-item">
+              <span class="dot" style="background: #38bdf8"></span>
+              Effective Speedup
+            </div>
+            <div class="legend-item">
+              <span class="dot" style="background: #64748b"></span>
+              ideal theoretical speedup
+            </div>
+            <div class="legend-item">
+              <span class="dot" style="background: #34d399"></span>
+              Current Team
+            </div>
+            <div class="legend-item">
+              <span class="dot" style="background: #fbbf24"></span>
+              Optimal Peak
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Queueing Theory Calculator -->
+      <section class="queueing">
+        <h2>Value Stream: Demand → PM → Team → QA → Release</h2>
+        <p class="queueing-intro">
+          Work flows through four steps, but some of it gets sent back for
+          rework. Each loop multiplies the total work, and shipping in big
+          batches makes waiting times explode — even before anyone is 100% busy
+          <a href="#formulas" class="formula-ref">*</a>
+          .
+        </p>
+
+        <div class="grid">
+          <div class="card">
+            <div class="control-group">
+              <div class="control-header">
+                <label for="arrivalRateInput">
+                  PM feeds work in per
+                  <span id="arrivalRateUnit2">week</span>
+                </label>
+                <span class="control-value" id="arrivalRateVal">1</span>
+              </div>
+              <input
+                type="number"
+                id="arrivalRateInput"
+                min="0.01"
+                max="1000"
+                step="0.1"
+              />
+              <input
+                type="range"
+                id="arrivalRateSlider"
+                min="0.1"
+                max="10"
+                step="0.1"
+              />
+              <span class="control-desc">
+                How much work PM pushes into the backlog each
+                <span id="arrivalRateUnitDesc">week</span>
+                .
+              </span>
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <label for="pmCapacityInput">
+                  PM can process per
+                  <span id="pmCapacityUnit">week</span>
+                </label>
+                <span class="control-value" id="pmCapacityVal">1</span>
+              </div>
+              <input
+                type="number"
+                id="pmCapacityInput"
+                min="0.01"
+                max="1000"
+                step="0.1"
+                value="1"
+              />
+              <input
+                type="range"
+                id="pmCapacitySlider"
+                min="0.1"
+                max="10"
+                step="0.1"
+              />
+              <span class="control-desc">
+                How much work PM can actually handle each
+                <span id="pmCapacityUnitDesc">week</span>
+                (the capacity of the humans doing PM work).
+              </span>
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <label for="qaDefectSlider">QA sends back to team (%)</label>
+                <span class="control-value" id="qaDefectVal">20%</span>
+              </div>
+              <input
+                type="range"
+                id="qaDefectSlider"
+                min="0"
+                max="99"
+                step="1"
+              />
+              <span class="control-desc">
+                How much work QA finds broken and returns.
+              </span>
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <label for="teamClarifySlider">Team sends back to PM (%)</label>
+                <span class="control-value" id="teamClarifyVal">20%</span>
+              </div>
+              <input
+                type="range"
+                id="teamClarifySlider"
+                min="0"
+                max="99"
+                step="1"
+              />
+              <span class="control-desc">
+                How much work the team returns for clarification.
+              </span>
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <label for="releaseReturnSlider">
+                  Release sends back to PM (%)
+                </label>
+                <span class="control-value" id="releaseReturnVal">20%</span>
+              </div>
+              <input
+                type="range"
+                id="releaseReturnSlider"
+                min="0"
+                max="99"
+                step="1"
+              />
+              <span class="control-desc">
+                How much released work comes back to PM.
+              </span>
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <label for="qaCapacityInput">
+                  QA can handle per
+                  <span id="qaCapacityUnit">week</span>
+                </label>
+                <span class="control-value" id="qaCapacityVal">2</span>
+              </div>
+              <input
+                type="number"
+                id="qaCapacityInput"
+                min="0.01"
+                max="1000"
+                step="0.1"
+              />
+              <input
+                type="range"
+                id="qaCapacitySlider"
+                min="0.1"
+                max="10"
+                step="0.1"
+              />
+              <span class="control-desc">
+                How much work QA can get through each
+                <span id="qaCapacityUnitDesc">week</span>
+                .
+              </span>
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <label for="releaseCadenceInput">
+                  Ship every
+                  <span id="releaseCadenceUnit">weeks</span>
+                </label>
+                <span class="control-value" id="releaseCadenceVal">1</span>
+              </div>
+              <input
+                type="number"
+                id="releaseCadenceInput"
+                min="0.1"
+                max="52"
+                step="0.1"
+              />
+              <input
+                type="range"
+                id="releaseCadenceSlider"
+                min="0.5"
+                max="26"
+                step="0.5"
+              />
+              <span class="control-desc">
+                How often you release (1 = every
+                <span id="releaseCadenceUnitDesc">week</span>
+                , 4 = every 4).
+              </span>
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <label for="memberLoadSlider">
+                  How busy each person is (%)
+                </label>
+                <span class="control-value" id="memberLoadVal">80%</span>
+              </div>
+              <input
+                type="range"
+                id="memberLoadSlider"
+                min="1"
+                max="100"
+                step="1"
+              />
+              <span class="control-desc">
+                Average workload per team member.
+              </span>
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <label for="horizonInput">
+                  How many
+                  <span id="horizonUnit">weeks</span>
+                  to calculate backlog size for
+                </label>
+                <span class="control-value" id="horizonVal">4</span>
+              </div>
+              <input type="range" id="horizonInput" min="1" max="52" step="1" />
+              <span class="control-desc">
+                Project the backlog this many
+                <span id="horizonUnitDesc">weeks</span>
+                into the future.
+              </span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="metrics">
+              <div
+                class="metric-box"
+                title="Driven by: QA sends back %, team sends back %, release sends back %. How much rework loops multiply the total work."
+              >
+                <div class="metric-label">Rework multiplier</div>
+                <div class="metric-number" id="loopMultOut">1.95x</div>
+                <div class="metric-sub">
+                  e.g. 1.95x = 95% more work than planned
+                </div>
+              </div>
+
+              <div
+                class="metric-box"
+                title="Driven by: work arrival rate, PM capacity, team capacity, QA capacity. How much unfinished work piles up each time unit when demand exceeds capacity."
+              >
+                <div class="metric-label">
+                  Backlog change per
+                  <span id="backlogGrowthUnit">week</span>
+                </div>
+                <div class="metric-number metric-number-row">
+                  <span id="backlogGrowthOut">0.0</span>
+                  <iconify-icon
+                    id="backlogGrowthMood"
+                    class="metric-mood"
+                    icon="uix-sharp:emoji-neutral"
+                    noobserver
+                    aria-hidden="true"
+                  ></iconify-icon>
+                </div>
+                <div class="metric-sub" id="extraWorkOut">
+                  of work piles up each week
+                </div>
+              </div>
+
+              <div
+                class="metric-box"
+                title="Driven by: backlog growth rate, projection window. Net change in the backlog over the chosen horizon — positive means it grows, negative means it drains."
+              >
+                <div class="metric-label">
+                  Net backlog change over
+                  <span id="backlogHorizonUnit">weeks</span>
+                </div>
+                <div class="metric-number" id="backlogHorizonOut">0.0</div>
+                <div class="metric-sub">work units (− = draining)</div>
+              </div>
+
+              <div
+                class="metric-box"
+                title="Driven by: how busy each stage is, stage capacities, release batch size, rework loops. Waiting time explodes as any stage nears 100% busy — infinite when overloaded."
+              >
+                <div class="metric-label">Average wait time</div>
+                <div class="metric-number" id="avgWaitOut">—</div>
+                <div class="metric-sub" id="waitIncreaseOut">
+                  +0.0 vs ideal flow
+                </div>
+              </div>
+            </div>
+
+            <div class="breakdown">
+              <div class="breakdown-title">
+                <span>How busy each stage is</span>
+                <span id="stabilityOut">Stable</span>
+              </div>
+              <div class="bar-track">
+                <div
+                  class="bar-seg"
+                  id="segPmUtil"
+                  style="background: var(--seq-color); width: 0%"
+                ></div>
+                <div
+                  class="bar-seg"
+                  id="segTeamUtil"
+                  style="background: var(--par-color); width: 0%"
+                ></div>
+                <div
+                  class="bar-seg"
+                  id="segQaUtil"
+                  style="background: var(--sync-color); width: 0%"
+                ></div>
+              </div>
+              <div class="breakdown-labels">
+                <span>
+                  <i class="dot" style="background: var(--seq-color)"></i>
+                  PM:
+                  <strong id="pmUtilOut">0%</strong>
+                  <img
+                    src="./img/emergency-icon.png"
+                    alt="Overloaded"
+                    class="emergency-icon"
+                    id="pmEmergencyIcon"
+                    style="display: none"
+                  />
+                </span>
+                <span>
+                  <i class="dot" style="background: var(--par-color)"></i>
+                  Team:
+                  <strong id="teamUtilOut">0%</strong>
+                  <img
+                    src="./img/emergency-icon.png"
+                    alt="Overloaded"
+                    class="emergency-icon"
+                    id="teamEmergencyIcon"
+                    style="display: none"
+                  />
+                </span>
+                <span>
+                  <i class="dot" style="background: var(--sync-color)"></i>
+                  QA:
+                  <strong id="qaUtilOut">0%</strong>
+                  <img
+                    src="./img/emergency-icon.png"
+                    alt="Overloaded"
+                    class="emergency-icon"
+                    id="qaEmergencyIcon"
+                    style="display: none"
+                  />
+                </span>
+              </div>
+              <div class="control-desc">
+                Over 100% means more work arrives than the stage can handle —
+                the backlog grows forever.
+              </div>
+              <div class="breakdown-title">
+                <span>
+                  Bottleneck:
+                  <strong id="bottleneckOut">—</strong>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- AI-Boosted Team Calculator -->
+      <section class="queueing">
+        <h2>AI Boosts to Teams</h2>
+        <p class="queueing-intro">
+          What happens when AI accelerates the team but QA stays the same? Watch
+          the bottleneck shift and the AI speedup get trapped.
+        </p>
+
+        <div class="grid">
+          <div class="card">
+            <div class="control-group">
+              <div class="control-header">
+                <label for="aiBoostSlider">Team AI boost (×)</label>
+                <span class="control-value" id="aiBoostVal">1.35x</span>
+              </div>
+              <input
+                type="range"
+                id="aiBoostSlider"
+                min="1"
+                max="10"
+                step="0.05"
+                value="1.35"
+              />
+              <span class="control-desc">
+                How much AI speeds up the team’s coding.
+              </span>
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <label for="qaAiBoostSlider">QA AI boost (×)</label>
+                <span class="control-value" id="qaAiBoostVal">1.0x</span>
+              </div>
+              <input
+                type="range"
+                id="qaAiBoostSlider"
+                min="1"
+                max="10"
+                step="0.05"
+                value="1"
+              />
+              <span class="control-desc">
+                How much AI speeds up QA (test generation, triage).
+              </span>
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <label for="pmAiBoostSlider">PM AI boost (×)</label>
+                <span class="control-value" id="pmAiBoostVal">1.0x</span>
+              </div>
+              <input
+                type="range"
+                id="pmAiBoostSlider"
+                min="1"
+                max="100"
+                step="1"
+                value="1"
+              />
+              <span class="control-desc">
+                How much AI speeds up PM (spec refinement, story splitting).
+              </span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="metrics">
+              <div
+                class="metric-box"
+                title="Driven by: team AI boost, solo time, team size, parallelizable work %, meeting overhead. AI compresses both the parallel and sequential work."
+              >
+                <div class="metric-label">Projected team time</div>
+                <div class="metric-number" id="aiTeamTimeOut">—</div>
+                <div class="metric-sub">per work unit</div>
+              </div>
+              <div
+                class="metric-box"
+                title="Driven by: QA AI boost, team AI boost, QA capacity. Speedup is capped by the slowest stage — usually QA."
+              >
+                <div class="metric-label">Effective speedup</div>
+                <div class="metric-number" id="aiSpeedupOut">—</div>
+                <div class="metric-sub" id="aiWastedOut">wasted AI speedup</div>
+              </div>
+              <div
+                class="metric-box"
+                title="Driven by: QA sends back %, team sends back %, release sends back %, team AI vs QA AI gap. Rework loops, worsened when AI outpaces QA review."
+              >
+                <div class="metric-label">Rework multiplier</div>
+                <div class="metric-number" id="aiLoopMultOut">—</div>
+                <div class="metric-sub">extra work from loops</div>
+              </div>
+              <div
+                class="metric-box"
+                title="Driven by: how busy each stage is, stage capacities, release batch size, rework loops. Infinite when any stage is overloaded."
+              >
+                <div class="metric-label">Average wait time</div>
+                <div class="metric-number" id="aiWaitOut">—</div>
+                <div class="metric-sub">in queue</div>
+              </div>
+              <div
+                class="metric-box"
+                title="Driven by: how busy PM, team, and QA are. The stage closest to 100% busy limits delivery."
+              >
+                <div class="metric-label">Bottleneck</div>
+                <div class="metric-number" id="aiBottleneckOut">—</div>
+                <div class="metric-sub">stage limiting delivery</div>
+              </div>
+              <div
+                class="metric-box"
+                title="Driven by: work arrival rate, PM/team/QA capacities, AI boosts. How busy each stage is — over 100% means backlog grows forever."
+              >
+                <div class="metric-label">How busy</div>
+                <div class="metric-number" id="aiBusyOut">—</div>
+                <div class="metric-sub" id="aiBusySub">Team / QA</div>
+              </div>
+              <div
+                class="metric-box"
+                title="For one representative item that entered delivery and completed: its active processing time divided by its own elapsed time. This is not an average of percentages. Queue instability is reported separately and does not assign infinite lead time to completed items."
+              >
+                <div class="metric-label" id="aiFlowEffLabel">
+                  Flow efficiency
+                </div>
+                <div class="metric-number" id="aiFlowEffOut">—</div>
+                <div class="metric-sub" id="aiFlowEffSub">
+                  processing ÷ lead time
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Teaming / Mob Programming Calculator -->
+      <section class="queueing">
+        <h2>Teaming / Mob Programming</h2>
+        <p class="queueing-intro">
+          Compare one representative work item with and without teaming. Teaming
+          can reduce active work and rework, but total delivery time still
+          includes queue waiting. Flow efficiency below is that item’s active
+          time ÷ its own elapsed time—not an average of percentages.
+        </p>
+
+        <div class="grid">
+          <div class="card">
+            <div class="control-group">
+              <div class="control-header">
+                <label for="teamingSlider">Teaming participation (%)</label>
+                <span class="control-value" id="teamingVal">80%</span>
+              </div>
+              <input
+                type="range"
+                id="teamingSlider"
+                min="0"
+                max="100"
+                step="5"
+                value="80"
+              />
+              <span class="control-desc">
+                Fraction of the team working as one ensemble.
+              </span>
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <label for="wholeStreamToggle">Whole-stream teaming</label>
+                <span class="control-value" id="wholeStreamVal">Off</span>
+              </div>
+              <input type="checkbox" id="wholeStreamToggle" />
+              <span class="control-desc">
+                PM + Team + QA mob together. Meeting overhead, QA defects, PM
+                clarifications, and release returns all drop to 0 — no handoff
+                queues.
+              </span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="metrics">
+              <div
+                class="metric-box"
+                title="Driven by: teaming participation, team size, solo time, parallelizable work %, meeting overhead. Blends siloed and mobbed work — mobbing scales sub-linearly with headcount."
+              >
+                <div class="metric-label">Projected team time</div>
+                <div class="metric-number" id="teamingUnitTimeOut">—</div>
+                <div class="metric-sub">per work unit</div>
+              </div>
+              <div
+                class="metric-box"
+                title="Compares total lead time for one representative work item against the current non-teaming pipeline: active work plus queue waiting. Above 1x means teaming delivers that item sooner; below 1x means it takes longer."
+              >
+                <div class="metric-label">
+                  Lead-time improvement vs no teaming
+                </div>
+                <div class="metric-number" id="teamingSpeedupOut">—</div>
+                <div class="metric-sub" id="teamingModeOut">
+                  same work item · includes queue waiting
+                </div>
+              </div>
+              <div
+                class="metric-box"
+                title="Driven by: QA sends back %, team sends back %, release sends back %, teaming participation. Rework loops, reduced by live review."
+              >
+                <div class="metric-label">Rework multiplier</div>
+                <div class="metric-number" id="teamingLoopMultOut">—</div>
+                <div class="metric-sub">extra work from loops</div>
+              </div>
+              <div
+                class="metric-box"
+                title="Driven by: how busy each stage is, stage capacities, release batch size, rework loops. Infinite when any stage is overloaded."
+              >
+                <div class="metric-label">Average wait time</div>
+                <div class="metric-number" id="teamingWaitOut">—</div>
+                <div class="metric-sub" id="teamingWaitSub">in queue</div>
+              </div>
+              <div
+                class="metric-box"
+                title="Driven by: meeting overhead, teaming participation, whole-stream toggle. Coordination drag drops sharply as more of the team mobs together — zero in whole-stream mode."
+              >
+                <div class="metric-label">Effective sync</div>
+                <div class="metric-number" id="teamingSyncOut">—</div>
+                <div class="metric-sub">coordination overhead</div>
+              </div>
+              <div
+                class="metric-box"
+                title="Driven by: QA sends back %, teaming participation, team AI vs QA AI gap. Defects caught live during mobbing."
+              >
+                <div class="metric-label">QA defect rate</div>
+                <div class="metric-number" id="teamingDefectOut">—</div>
+                <div class="metric-sub">with live review</div>
+              </div>
+              <div
+                class="metric-box"
+                title="For one representative item that entered delivery and completed: its active processing time divided by its own elapsed time. This is not an average of percentages. Queue instability is reported separately and does not assign infinite lead time to completed items."
+              >
+                <div class="metric-label" id="teamingFlowEffLabel">
+                  Completed-item flow efficiency
+                </div>
+                <div class="metric-number" id="teamingFlowEffOut">—</div>
+                <div class="metric-sub" id="teamingFlowEffSub">
+                  processing ÷ lead time
+                </div>
+              </div>
+            </div>
+            <div class="teaming-explanation" id="teamingExplanation">
+              Compare active work, queue waiting, and total lead time to see
+              where teaming helps and what still limits delivery.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <small>
+          <span id="formulas">
+            * Formulas documented in the
+            <a
+              href="https://code.siemens.com/idt/team-calculators/-/blob/main/README.md"
+              target="_blank"
+              rel="noopener"
+            >
+              README
+            </a>
+            .
+            <a
+              href="https://code.siemens.com/idt/team-calculators"
+              target="_blank"
+              rel="noopener"
+            >
+              <img
+                src="./img/gitlab-icon.svg"
+                alt="GitLab"
+                class="footer-icon"
+              />
+              Source
+            </a>
+          </span>
+          <br />
+          Version: unknown ·
+          <a
+            href="https://hintjens.com/blog:100"
+            target="_blank"
+            rel="noopener"
+          >
+            this calculator’s inspiration
+          </a>
+        </small>
+      </footer>
+    </div>
+
+    <article id="workedArticle" class="reader-article" aria-hidden="true">
+      <h1>Team scalability: worked-out calculation sheet</h1>
+      <p>Loading the current inputs and formulas…</p>
+    </article>
+
+    <script
+      src="https://cdn.jsdelivr.net/npm/humanize-duration@3.32.1/humanize-duration.min.js"
+      integrity="sha384-kdFT1xMriv0Q6ikdZCaqtY0jBwEsi1PTQtJyZVy3hS7gHXdrXU1TeXyO1FeXB8lV"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"
+      integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/tippy.js@6.3.7/dist/tippy-bundle.umd.min.js"
+      integrity="sha384-AiTRpehQ7zqeua0Ypfa6Q4ki/ddhczZxrKtiQbTQUlJIhBkTeyoZP9/W/5ulFt29"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    ></script>
+    <!-- Classic scripts work over HTTP(S) and when this file is opened via file://. -->
+    <script src="./calculator.js"></script>
+    <script src="./storage.js"></script>
+    <script src="./queueing.js"></script>
+    <script src="./ai-boost.js"></script>
+    <script src="./teaming.js"></script>
+    <script src="./dora-optimize.js"></script>
+    <script src="./share-url.js"></script>
+    <script src="./ghost-markers.js"></script>
+    <script src="./article.js"></script>
+    <script src="./main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,85 @@
+# SPDX-FileCopyrightText: 2026 Team Calculators contributors
+#
+# SPDX-License-Identifier: Unlicense
+
+variables:
+  HTTP_PROXY: $CODE_PROXY
+  HTTPS_PROXY: $CODE_PROXY
+  NO_PROXY: $CODE_NO_PROXY,captain.rtf.siemens.net
+  http_proxy: $HTTP_PROXY
+  https_proxy: $HTTPS_PROXY
+  no_proxy: $NO_PROXY
+  VERSION: ${CI_COMMIT_REF_SLUG}-${CI_COMMIT_SHORT_SHA}
+
+stages:
+  - build
+  - publish
+
+.node-cached:
+  cache:
+    key: $CI_COMMIT_REF_SLUG
+    paths:
+      - .npm/
+
+reuse:
+  image: python:3.13
+  stage: build
+  before_script:
+    - pip install --no-cache-dir 'reuse[charset-normalizer]'
+  script:
+    - reuse lint
+
+test:
+  extends:
+    - .node-cached
+  image: node:lts
+  stage: build
+  before_script:
+    - apt-get update && apt-get install --yes --no-install-recommends curl
+    - npm ci --cache $CI_PROJECT_DIR/.npm --prefer-offline
+    - curl --proto '=https' --tlsv1.2 -LsSf https://github.com/drew-simmons/poly-crap/releases/download/v0.8.2/poly-crap-installer.sh -o /tmp/poly-crap-installer.sh
+    - POLY_CRAP_UNMANAGED_INSTALL=/usr/local/bin sh /tmp/poly-crap-installer.sh
+  script:
+    - npm test -- --reporter=junit --outputFile=report.xml
+    - npm run crap
+    - sed -i -e "/Version/s/unknown/${VERSION}/" public/index.html
+  artifacts:
+    when: always
+    paths:
+      - public
+    reports:
+      junit: report.xml
+    expire_in: 2 hrs
+
+e2e:
+  extends:
+    - .node-cached
+  image: mcr.microsoft.com/playwright:v1.65.1-jammy
+  stage: build
+  before_script:
+    - npm ci --cache $CI_PROJECT_DIR/.npm --prefer-offline
+    - npx playwright install --with-deps chromium
+  script:
+    - npx playwright test --project=chromium --reporter=junit
+  artifacts:
+    when: always
+    paths:
+      - playwright-report/
+      - test-results/
+    reports:
+      junit: test-results/results.xml
+    expire_in: 2 hrs
+
+pages:
+  image: busybox:latest
+  stage: publish
+  needs:
+    - test
+  script:
+    - ls -rtla public/
+  artifacts:
+    paths:
+      - public
+    expire_in: "5 days"
+  rules:
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH

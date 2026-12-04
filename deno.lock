@@ -1,0 +1,23 @@
+{
+  "version": "5",
+  "specifiers": {
+    "jsr:@toms/mcp-maxima@*": "1.1.1"
+  },
+  "jsr": {
+    "@toms/mcp-maxima@1.1.1": {
+      "integrity": "e4d6239780108711d3be1ab249dde0febb54ad79a6c6b25c0eede2fdbcd44d59"
+    }
+  },
+  "workspace": {
+    "packageJson": {
+      "dependencies": [
+        "npm:@playwright/test@^1.65.2",
+        "npm:@vitest/coverage-istanbul@^5.1.2",
+        "npm:jscpd@^5.4.3",
+        "npm:prettier@^3.10.1",
+        "npm:serve@^14.2.8",
+        "npm:vitest@^5.1.2"
+      ]
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "name": "team-calculators",
+  "version": "1.0.0",
+  "private": true,
+  "license": "Unlicense",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "dev": "serve public -l 5173",
+    "duplicates": "jscpd public/*.js",
+    "crap": "vitest run --coverage && poly-crap --path public --format json --output crap-report.json && poly-crap --path public",
+    "reuse": "sh scripts/reuse-setup.sh",
+    "reuse:lint": "sh scripts/reuse-setup.sh --lint-only",
+    "prettier": "prettier -w ."
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@vitest/coverage-istanbul": "^5.1.2",
+    "jscpd": "^5.4.3",
+    "prettier": "^3.10.1",
+    "serve": "^14.2.8",
+    "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "fsevents": true
+  }
+}
