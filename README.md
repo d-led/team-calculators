@@ -208,7 +208,7 @@ fraction $m \in [0,1]$ (default `80%`) blends siloed and mobbed work:
 
 $$r_{qa,eff} = r_{qa,drift}(1 - 0.65m), \qquad r_{pm,eff} = r_{pm}(1 - 0.5m), \qquad r_{rel,eff} = r_{rel}(1 - 0.5m)$$
 
-  where $r_{qa,drift} = \min(0.95,\ r_{qa} + drift \cdot \max(0, A_{team} - A_{qa}))$ is the AI-drifted base defect rate (see Calculator A). In whole-stream mode all three return rates are set to $0$ (live review eliminates the loops entirely).
+where $r_{qa,drift} = \min(0.95,\ r_{qa} + drift \cdot \max(0, A_{team} - A_{qa}))$ is the AI-drifted base defect rate (see Calculator A). In whole-stream mode all three return rates are set to $0$ (live review eliminates the loops entirely).
 
 Two modes:
 

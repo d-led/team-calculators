@@ -365,9 +365,7 @@ describe("PM stage", () => {
       pmLeadTime: 1000,
       teamLeadTime: 40,
     });
-    expect(longerUpstreamIntake.flowEfficiencyPct).toBe(
-      res.flowEfficiencyPct,
-    );
+    expect(longerUpstreamIntake.flowEfficiencyPct).toBe(res.flowEfficiencyPct);
   });
 
   it("uses DORA lead time when PM lead time is unknown", () => {

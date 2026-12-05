@@ -35,9 +35,12 @@ export async function expectMetric(page, label, expected, scope) {
     has: page.locator(".metric-label", { hasText: label }),
   });
   if (scope) {
-    box = page.locator(scope).locator(".metric-box").filter({
-      has: page.locator(".metric-label", { hasText: label }),
-    });
+    box = page
+      .locator(scope)
+      .locator(".metric-box")
+      .filter({
+        has: page.locator(".metric-label", { hasText: label }),
+      });
   }
   await expect(box.locator(".metric-number")).toHaveText(expected);
 }
