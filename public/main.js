@@ -1040,7 +1040,7 @@
       c.stroke();
 
       // Label with a dark background so it stays readable over the curve.
-      const label = `Peak (${peakPt.utilizationPct}%)`;
+      const label = `Peak (${peakPt.utilizationPct}% utilization)`;
       c.font = "bold 10.5px sans-serif";
       const textW = c.measureText(label).width;
       const labelX = Math.min(
